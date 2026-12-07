@@ -4,14 +4,25 @@ import { onAuthStateChanged, signOut, type User } from "firebase/auth";
 import { useCallback, useEffect, useState } from "react";
 import {
   fetchAdminStatus,
+  fetchPairings,
   fetchParticipants,
   runAdminAction,
   type AdminAction,
+  type Pairing,
   type ParticipantStatus,
 } from "@/lib/api-client";
 import { clientAuth } from "@/lib/firebase-client";
 import { ADMIN_NAMES, getParticipant, idFromEmail, isAdminId } from "@/lib/participants";
-import { CheckIcon, LockIcon, LogOutIcon, SparkleIcon, SpinnerIcon } from "./icons";
+import {
+  ArrowRightIcon,
+  CheckIcon,
+  EyeIcon,
+  EyeOffIcon,
+  LockIcon,
+  LogOutIcon,
+  SparkleIcon,
+  SpinnerIcon,
+} from "./icons";
 import { PasswordForm } from "./PasswordForm";
 
 type DangerAction = "resetDraw" | "resetEverything";
@@ -42,6 +53,9 @@ export function AdminPanel() {
   const [error, setError] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<DangerAction | null>(null);
   const [confirmText, setConfirmText] = useState("");
+  /** null = hidden; organizers reveal the matches on purpose */
+  const [pairings, setPairings] = useState<Pairing[] | null>(null);
+  const [loadingPairings, setLoadingPairings] = useState(false);
 
   const loadOrganizers = useCallback(
     () =>
@@ -73,6 +87,7 @@ export function AdminPanel() {
         setMessage(null);
         setError(null);
         setPicked(null);
+        setPairings(null);
         if (next && isAdminId(idFromEmail(next.email))) void loadRows(next);
         if (!next) void loadOrganizers();
       }),
@@ -86,6 +101,7 @@ export function AdminPanel() {
     setError(null);
     try {
       setMessage(await runAdminAction(user, action));
+      setPairings(null); // matches may have changed; hide until revealed again
       await loadRows(user);
     } catch (err) {
       setError((err as Error).message);
@@ -93,6 +109,20 @@ export function AdminPanel() {
       setBusy(null);
       setConfirming(null);
       setConfirmText("");
+    }
+  }
+
+  async function showPairings() {
+    if (!user) return;
+    setLoadingPairings(true);
+    setError(null);
+    try {
+      setPairings(await fetchPairings(user));
+      await loadRows(user); // keep the "not drawn yet" list in step
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setLoadingPairings(false);
     }
   }
 
@@ -205,7 +235,7 @@ export function AdminPanel() {
       </div>
 
       <p className="rounded-2xl bg-gold-100 p-3 text-sm text-ink">
-        For fairness this view never shows who drew whom.
+        Matches stay hidden until you tap &quot;Show who got whom&quot; further down.
       </p>
 
       {message && (
@@ -291,6 +321,60 @@ export function AdminPanel() {
           took their name). It logs them out right away, and their match is kept.
         </p>
       </div>
+
+      <section aria-labelledby="pairings-heading" className="space-y-3 rounded-2xl border-2 border-pine-100 p-4">
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="pairings-heading" className="font-display text-lg font-semibold text-pine-800">
+            Who got whom
+          </h2>
+          {pairings && (
+            <button type="button" onClick={() => setPairings(null)} className={linkButton}>
+              <EyeOffIcon className="h-4 w-4" /> Hide
+            </button>
+          )}
+        </div>
+
+        {!pairings ? (
+          <>
+            <p className="text-sm text-ink-muted">
+              Hidden so nobody sees it over your shoulder. Heads-up: this also shows who is gifting you.
+            </p>
+            <button
+              type="button"
+              onClick={showPairings}
+              disabled={loadingPairings}
+              className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-pine-700 px-4 font-display text-lg font-semibold text-white shadow-button transition-colors duration-200 hover:bg-pine-800 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-gold-500 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {loadingPairings ? <SpinnerIcon className="h-5 w-5" /> : <EyeIcon className="h-5 w-5" />}
+              Show who got whom
+            </button>
+          </>
+        ) : pairings.length === 0 ? (
+          <p className="text-ink-muted">Nobody has drawn yet.</p>
+        ) : (
+          <>
+            <ul className="divide-y divide-pine-100/70">
+              {pairings.map(({ giver, receiver }) => (
+                <li key={giver.id} className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 py-2">
+                  <span className="font-semibold text-ink">{giver.name}</span>
+                  <ArrowRightIcon className="h-4 w-4 text-cranberry-600" />
+                  <span className="sr-only"> is gifting </span>
+                  <span className="font-display text-lg font-semibold text-cranberry-700">{receiver.name}</span>
+                </li>
+              ))}
+            </ul>
+            {rows && rows.some((r) => !r.hasDrawn) && (
+              <p className="text-sm text-ink-muted">
+                Not drawn yet:{" "}
+                {rows
+                  .filter((r) => !r.hasDrawn)
+                  .map((r) => r.name)
+                  .join(", ")}
+              </p>
+            )}
+          </>
+        )}
+      </section>
 
       <div className="space-y-3 rounded-2xl border-2 border-cranberry-50 p-4">
         <h2 className="font-display text-lg font-semibold text-cranberry-700">Danger zone</h2>

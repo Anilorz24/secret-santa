@@ -34,7 +34,7 @@ export const PARTICIPANT_IDS: readonly string[] = PARTICIPANTS.map((p) => p.id);
 
 /**
  * Organizers. Only these people can open /admin, using their normal Secret Santa login.
- * They still can't see who drew whom.
+ * They can reveal who drew whom on /admin (hidden until they choose to show it).
  */
 export const ADMIN_IDS: readonly string[] = ["arnold", "juliet"];
 

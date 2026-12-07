@@ -1,7 +1,13 @@
 "use client";
 
 import { getApp, getApps, initializeApp } from "firebase/app";
-import { browserLocalPersistence, getAuth, setPersistence, type Auth } from "firebase/auth";
+import {
+  browserLocalPersistence,
+  connectAuthEmulator,
+  getAuth,
+  setPersistence,
+  type Auth,
+} from "firebase/auth";
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -17,6 +23,9 @@ export function clientAuth(): Auth {
   if (authInstance) return authInstance;
   const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
   authInstance = getAuth(app);
+  // Local testing only: point at the Auth emulator so tests never touch real accounts.
+  const emulatorHost = process.env.NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST;
+  if (emulatorHost) connectAuthEmulator(authInstance, `http://${emulatorHost}`, { disableWarnings: true });
   void setPersistence(authInstance, browserLocalPersistence);
   return authInstance;
 }

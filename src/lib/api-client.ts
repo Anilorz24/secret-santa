@@ -44,6 +44,15 @@ export async function fetchAdminStatus(user: User): Promise<ParticipantStatus[]>
   return participants;
 }
 
+export type Pairing = { giver: Match; receiver: Match };
+
+export async function fetchPairings(user: User): Promise<Pairing[]> {
+  const { pairings } = await request<{ pairings: Pairing[] }>("/api/admin/pairings", {
+    headers: await authHeaders(user),
+  });
+  return pairings;
+}
+
 export type AdminAction = { action: "resetLogin"; id: string } | { action: "resetDraw" } | { action: "resetEverything" };
 
 export async function runAdminAction(user: User, action: AdminAction): Promise<string> {

@@ -6,6 +6,7 @@ Each person sees only their own match; the organizer view shows progress, never 
 
 - **Stack:** Next.js 16 (App Router), Tailwind CSS 4, Firebase Auth, Firestore via `firebase-admin`
 - **Firebase project:** `ezyagric-secret-santa`
+- **Live site:** https://santa.ikondesoft.com (Vercel project `secret-santa`; DNS on Cloudflare: CNAME `santa` → Vercel). Use this rather than the `*.vercel.app` URL, which the office network's DNS blocks.
 
 ## How it works
 
@@ -31,6 +32,17 @@ cp .env.local.example .env.local   # then fill it in (see below)
 npm run dev                         # http://localhost:3000
 npm test                            # draw algorithm tests
 ```
+
+### Testing without touching real data
+
+Once people are using the live site, test against the Firebase emulators (needs Java) so test logins and draws never reach the real project:
+
+```bash
+npm run emulators        # terminal 1: local Auth + Firestore
+npm run dev:emulators    # terminal 2: the app wired to the emulators → http://localhost:3000
+```
+
+Anything you create there disappears when you stop the emulators.
 
 ### Environment variables
 
@@ -64,5 +76,5 @@ Only **Arnold** and **Juliet** can open `/admin`. They log in with their normal 
 - **Reset login:** for someone who forgot their password, or whose name someone else claimed. It deletes only their login and logs them out immediately. They register again and see the **same** match. An organizer can't reset their own login; the other organizer can.
 - **Reset all draws:** clears every match but keeps logins.
 - **Reset everything:** clears every match and deletes every login **except the organizers'**. Use this after testing, before sharing the link.
-- The organizer page never shows who drew whom, so Arnold and Juliet can take part too.
+- **Who got whom:** the organizer page can show every match, but keeps it hidden until an organizer taps "Show who got whom". Revealing it also shows the organizer who is gifting them.
 - To add or remove a person, edit `PARTICIPANTS` in `src/lib/participants.ts` **before** anyone draws. If people have already drawn, use "Reset all draws" after changing the list.
