@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+!.env.local.example
+
+# firebase
+*firebase-adminsdk*.json
+service-account*.json
+firebase-debug.log
+.firebase/

@@ -1,36 +1,68 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# EzyAgric Secret Santa
 
-## Getting Started
+People tap their name, set a password and draw the person they will gift.
+Nobody draws themselves, nobody receives two gifts and nobody gives two gifts.
+Each person sees only their own match; the organizer view shows progress, never pairings.
 
-First, run the development server:
+- **Stack:** Next.js 16 (App Router), Tailwind CSS 4, Firebase Auth, Firestore via `firebase-admin`
+- **Firebase project:** `ezyagric-secret-santa`
+
+## How it works
+
+| Piece | Where |
+|---|---|
+| Participant list (20 names) | `src/lib/participants.ts` |
+| Draw algorithm + deadlock guard | `src/lib/draw.ts` (tests in `draw.test.ts`) |
+| Draw API (Firestore transaction) | `src/app/api/draw/route.ts` |
+| Public status list | `src/app/api/participants/route.ts` |
+| Organizer API | `src/app/api/admin/route.ts` |
+| Main UI | `src/components/SecretSantaApp.tsx` |
+| Organizer page | `/admin` → `src/components/AdminPanel.tsx` |
+
+- **Login:** each name maps to a hidden Firebase Auth email (`<name>@santa.ezyagric.app`). People only ever see their name and a password; no emails are sent.
+- **Draw:** happens on the server in a Firestore transaction on a single doc (`draw/state`), so two people drawing at once can never get the same person. When two people are left, the guard makes sure the last person is never stuck with themselves.
+- **Security:** `firestore.rules` denies all browser access. Only the server (Admin SDK) reads or writes pairings.
+
+## Local setup
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.local.example .env.local   # then fill it in (see below)
+npm run dev                         # http://localhost:3000
+npm test                            # draw algorithm tests
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Environment variables
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Name | Where to get it |
+|---|---|
+| `NEXT_PUBLIC_FIREBASE_*` | Firebase console → Project settings → Your apps → Web app config |
+| `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` | Firebase console → Project settings → Service accounts → **Generate new private key**, then run `node scripts/env-from-service-account.mjs <downloaded.json>` |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+**Never commit the service-account JSON or `.env.local`** (both are git-ignored).
 
-## Learn More
+### One-time Firebase console setup
 
-To learn more about Next.js, take a look at the following resources:
+1. Firestore: [enable the API](https://console.developers.google.com/apis/api/firestore.googleapis.com/overview?project=ezyagric-secret-santa), then `firebase firestore:databases:create "(default)" --location=nam5`.
+2. Authentication → Sign-in method → enable **Email/Password**.
+3. Rules: `firebase deploy --only firestore:rules`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deploy to Vercel
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Run `npx vercel` in this folder and log in. Alternatively, push the repo to GitHub and click **Add New → Project** in Vercel.
+2. In Vercel → Project → Settings → Environment Variables, add every variable from `.env.local`:
+   - For `FIREBASE_PRIVATE_KEY`, paste the value **including** the `-----BEGIN…END-----` lines.
+   - Either literal `\n` or real newlines work.
+3. Redeploy: `npx vercel --prod`.
+4. Share the URL with the team.
 
-## Deploy on Vercel
+## Running the event (organizers: Arnold and Juliet)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Only **Arnold** and **Juliet** can open `/admin`. They log in with their normal Secret Santa name and password; nobody else can, even when logged in. The organizer list is `ADMIN_IDS` in `src/lib/participants.ts`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Before sharing the link,** Arnold and Juliet should register their own passwords, so nobody else can claim an organizer name first.
+- **Reset login:** for someone who forgot their password, or whose name someone else claimed. It deletes only their login and logs them out immediately. They register again and see the **same** match. An organizer can't reset their own login; the other organizer can.
+- **Reset all draws:** clears every match but keeps logins.
+- **Reset everything:** clears every match and deletes every login **except the organizers'**. Use this after testing, before sharing the link.
+- The organizer page never shows who drew whom, so Arnold and Juliet can take part too.
+- To add or remove a person, edit `PARTICIPANTS` in `src/lib/participants.ts` **before** anyone draws. If people have already drawn, use "Reset all draws" after changing the list.
