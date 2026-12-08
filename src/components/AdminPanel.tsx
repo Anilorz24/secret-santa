@@ -4,10 +4,12 @@ import { onAuthStateChanged, signOut, type User } from "firebase/auth";
 import { useCallback, useEffect, useState } from "react";
 import {
   fetchAdminStatus,
+  fetchGameResults,
   fetchPairings,
   fetchParticipants,
   runAdminAction,
   type AdminAction,
+  type GameResults,
   type Pairing,
   type ParticipantStatus,
 } from "@/lib/api-client";
@@ -56,6 +58,8 @@ export function AdminPanel() {
   /** null = hidden; organizers reveal the matches on purpose */
   const [pairings, setPairings] = useState<Pairing[] | null>(null);
   const [loadingPairings, setLoadingPairings] = useState(false);
+  const [games, setGames] = useState<GameResults | null>(null);
+  const [loadingGames, setLoadingGames] = useState(false);
 
   const loadOrganizers = useCallback(
     () =>
@@ -75,6 +79,16 @@ export function AdminPanel() {
     [],
   );
 
+  const loadGames = useCallback((u: User) => {
+    setLoadingGames(true);
+    return fetchGameResults(u)
+      .then(
+        (result) => setGames(result),
+        (err: Error) => setError(err.message),
+      )
+      .finally(() => setLoadingGames(false));
+  }, []);
+
   useEffect(() => {
     void loadOrganizers();
   }, [loadOrganizers]);
@@ -88,10 +102,14 @@ export function AdminPanel() {
         setError(null);
         setPicked(null);
         setPairings(null);
-        if (next && isAdminId(idFromEmail(next.email))) void loadRows(next);
+        setGames(null);
+        if (next && isAdminId(idFromEmail(next.email))) {
+          void loadRows(next);
+          void loadGames(next);
+        }
         if (!next) void loadOrganizers();
       }),
-    [loadRows, loadOrganizers],
+    [loadRows, loadGames, loadOrganizers],
   );
 
   async function run(action: AdminAction, busyId: string) {
@@ -207,6 +225,10 @@ export function AdminPanel() {
 
   const registered = rows?.filter((r) => r.registered).length ?? 0;
   const drawn = rows?.filter((r) => r.hasDrawn).length ?? 0;
+  const thirdPlaceVotes = games?.results[2]?.votes ?? 0;
+  const tiedForThird = games?.tiedForThird
+    ? games.results.filter((g) => g.votes === thirdPlaceVotes).map((g) => g.name)
+    : [];
 
   return (
     <div className="space-y-6">
@@ -372,6 +394,67 @@ export function AdminPanel() {
                   .join(", ")}
               </p>
             )}
+          </>
+        )}
+      </section>
+
+      <section aria-labelledby="games-results-heading" className="space-y-3 rounded-2xl border-2 border-pine-100 p-4">
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="games-results-heading" className="font-display text-lg font-semibold text-pine-800">
+            Team building vote
+          </h2>
+          <button
+            type="button"
+            onClick={() => void loadGames(user)}
+            disabled={loadingGames}
+            className={`${linkButton} disabled:cursor-not-allowed disabled:opacity-60`}
+          >
+            {loadingGames && <SpinnerIcon className="h-4 w-4" />}
+            Refresh
+          </button>
+        </div>
+
+        {!games ? (
+          <div className="flex justify-center py-6">
+            <SpinnerIcon className="h-8 w-8 text-pine-600" />
+          </div>
+        ) : (
+          <>
+            <p className="text-sm font-bold text-ink-muted">
+              {games.voters} of {games.totalPeople} have voted
+            </p>
+            <ol className="space-y-2">
+              {games.results.map((game, index) => {
+                const top = index < 3 && game.votes > 0;
+                const width = games.voters ? Math.round((game.votes / games.voters) * 100) : 0;
+                return (
+                  <li key={game.id} className={`rounded-xl p-2.5 ${top ? "bg-gold-100" : "bg-pine-50"}`}>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-ink">
+                        {game.name}
+                        {top && (
+                          <span className="ml-2 rounded-full bg-cranberry-600 px-2 py-0.5 text-xs font-bold text-white">
+                            Top 3
+                          </span>
+                        )}
+                      </span>
+                      <span className="shrink-0 font-display font-semibold text-pine-800">
+                        {game.votes} {game.votes === 1 ? "vote" : "votes"}
+                      </span>
+                    </div>
+                    <div aria-hidden className="mt-1.5 h-2 overflow-hidden rounded-full bg-white">
+                      <div className="h-full rounded-full bg-pine-600" style={{ width: `${width}%` }} />
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+            {tiedForThird.length > 0 && (
+              <p className="text-sm text-ink-muted">
+                Tie for 3rd place: {tiedForThird.join(", ")} ({thirdPlaceVotes} votes each).
+              </p>
+            )}
+            {games.voters === 0 && <p className="text-sm text-ink-muted">Nobody has voted yet.</p>}
           </>
         )}
       </section>

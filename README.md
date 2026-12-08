@@ -77,4 +77,5 @@ Only **Arnold** and **Juliet** can open `/admin`. They log in with their normal 
 - **Reset all draws:** clears every match but keeps logins.
 - **Reset everything:** clears every match and deletes every login **except the organizers'**. Use this after testing, before sharing the link.
 - **Who got whom:** the organizer page can show every match, but keeps it hidden until an organizer taps "Show who got whom". Revealing it also shows the organizer who is gifting them.
+- **Team building vote:** after logging in, everyone ticks 3 of 5 activities (Quad bikes, Ziplining, Target shooting, Paintball shooting, High rope course) and can change them any time. Organizers see the totals (never who picked what) under **Team building vote** on `/admin`. The activities live in `src/lib/games.ts`.
 - To add or remove a person, edit `PARTICIPANTS` in `src/lib/participants.ts` **before** anyone draws. If people have already drawn, use "Reset all draws" after changing the list.

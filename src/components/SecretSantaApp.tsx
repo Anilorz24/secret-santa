@@ -13,6 +13,7 @@ import { clientAuth } from "@/lib/firebase-client";
 import Link from "next/link";
 import { getParticipant, idFromEmail, isAdminId, PARTICIPANTS } from "@/lib/participants";
 import { DrawReveal, MatchCard } from "./DrawReveal";
+import { GamesVote } from "./GamesVote";
 import { LogOutIcon, SpinnerIcon } from "./icons";
 import { NamePicker } from "./NamePicker";
 import { PasswordForm } from "./PasswordForm";
@@ -140,6 +141,8 @@ export function SecretSantaApp() {
             }}
           />
         )}
+
+        {me && <GamesVote key={user.uid} user={user} />}
 
         {me && isAdminId(me.id) && (
           <Link
