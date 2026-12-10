@@ -39,6 +39,3 @@ export const adminDb = () => getFirestore(adminApp());
 
 /** The single document that holds every pairing. Only the server can read it. */
 export const drawStateRef = () => adminDb().collection("draw").doc("state");
-
-/** Team-building votes: { votes: { [participantId]: activityIds[] } }. Server-only. */
-export const gameVotesRef = () => adminDb().collection("games").doc("votes");

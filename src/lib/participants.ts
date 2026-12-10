@@ -4,39 +4,49 @@ export type Participant = {
 };
 
 /**
- * Everyone taking part in the EzyAgric Secret Santa.
+ * Everyone taking part in Cell Family Gifting.
  * The id doubles as the login "username" and must stay stable once people register.
  */
 export const PARTICIPANTS: readonly Participant[] = [
-  { id: "patrick", name: "Patrick" },
-  { id: "okot", name: "Okot" },
-  { id: "baker", name: "Baker" },
-  { id: "farazandeh", name: "Farazandeh" },
-  { id: "billy", name: "Billy" },
-  { id: "hokumu", name: "Hokumu" },
-  { id: "sabiiti", name: "Sabiiti" },
-  { id: "florence", name: "Florence" },
-  { id: "melisa", name: "Melisa" },
-  { id: "simon", name: "Simon" },
-  { id: "arnold", name: "Arnold" },
-  { id: "marvin", name: "Marvin" },
-  { id: "jacob", name: "Jacob" },
-  { id: "zilla", name: "Zilla" },
-  { id: "william", name: "William" },
-  { id: "kiplimo", name: "Kiplimo" },
-  { id: "juliet", name: "Juliet" },
+  { id: "agatha", name: "Agatha" },
+  { id: "ajambo", name: "Ajambo" },
+  { id: "amasse", name: "Amasse" },
   { id: "anita", name: "Anita" },
-  { id: "ali", name: "Ali" },
-  { id: "lawrence", name: "Lawrence" },
+  { id: "carol", name: "Carol" },
+  { id: "pearl", name: "Pearl" },
+  { id: "denise", name: "Denise" },
+  { id: "joan", name: "Joan" },
+  { id: "irene", name: "Irene" },
+  { id: "lauryn", name: "Lauryn" },
+  { id: "ken", name: "Ken" },
+  { id: "manzi", name: "Manzi" },
+  { id: "maria", name: "Maria" },
+  { id: "nduru", name: "Nduru" },
+  { id: "gloria", name: "Gloria" },
+  { id: "keson", name: "Keson" },
 ];
 
 export const PARTICIPANT_IDS: readonly string[] = PARTICIPANTS.map((p) => p.id);
 
 /**
- * Organizers. Only these people can open /admin, using their normal Secret Santa login.
+ * Couples gift each other instead of drawing at random. List each couple once.
+ * Nobody else can draw them, and they never draw anyone else.
+ */
+export const COUPLES: readonly (readonly [string, string])[] = [["agatha", "manzi"]];
+
+/** giverId -> receiverId for every couple member, in both directions. */
+export const FIXED_RECEIVERS: Readonly<Record<string, string>> = Object.fromEntries(
+  COUPLES.flatMap(([a, b]) => [
+    [a, b],
+    [b, a],
+  ]),
+);
+
+/**
+ * Organizers. Only these people can open /admin, using their normal gifting login.
  * They can reveal who drew whom on /admin (hidden until they choose to show it).
  */
-export const ADMIN_IDS: readonly string[] = ["arnold", "juliet"];
+export const ADMIN_IDS: readonly string[] = ["anita"];
 
 export function isAdminId(id: string | null | undefined): boolean {
   return !!id && ADMIN_IDS.includes(id);
@@ -50,7 +60,7 @@ export const ADMIN_NAMES = ADMIN_IDS.map((id) => PARTICIPANTS.find((p) => p.id =
  * People log in by picking their name; Firebase Auth needs an email, so each name
  * maps to a synthetic address on this domain. No email is ever sent to it.
  */
-export const AUTH_EMAIL_DOMAIN = "santa.ezyagric.app";
+export const AUTH_EMAIL_DOMAIN = "cell.ikondesoft.com";
 
 export function emailFor(id: string): string {
   return `${id}@${AUTH_EMAIL_DOMAIN}`;

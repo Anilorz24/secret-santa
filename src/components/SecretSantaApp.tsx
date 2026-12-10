@@ -13,7 +13,6 @@ import { clientAuth } from "@/lib/firebase-client";
 import Link from "next/link";
 import { getParticipant, idFromEmail, isAdminId, PARTICIPANTS } from "@/lib/participants";
 import { DrawReveal, MatchCard } from "./DrawReveal";
-import { GamesVote } from "./GamesVote";
 import { LogOutIcon, SpinnerIcon } from "./icons";
 import { NamePicker } from "./NamePicker";
 import { PasswordForm } from "./PasswordForm";
@@ -118,7 +117,7 @@ export function SecretSantaApp() {
 
         {!me ? (
           <p role="alert" className="rounded-2xl bg-cranberry-50 p-4 text-cranberry-700">
-            This account isn&apos;t on the Secret Santa list. Please log out and pick your name.
+            This account isn&apos;t on the Cell Family Gifting list. Please log out and pick your name.
           </p>
         ) : matchError ? (
           <p role="alert" className="rounded-2xl bg-cranberry-50 p-4 text-cranberry-700">
@@ -142,8 +141,6 @@ export function SecretSantaApp() {
           />
         )}
 
-        {me && <GamesVote key={user.uid} user={user} />}
-
         {me && isAdminId(me.id) && (
           <Link
             href="/admin"
@@ -160,10 +157,10 @@ export function SecretSantaApp() {
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 pb-10 pt-8 sm:pt-14">
       <header className="text-center">
         <p className="inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-sm font-bold uppercase tracking-widest text-pine-100 ring-1 ring-white/15">
-          EzyAgric
+          Cell Family
         </p>
         <h1 className="mt-3 font-display text-5xl font-bold text-gold-400 drop-shadow-sm sm:text-6xl">
-          Secret Santa
+          Gifting
         </h1>
         <p className="mt-2 text-lg text-pine-100">Pick your name. Draw your person. Keep it secret.</p>
       </header>

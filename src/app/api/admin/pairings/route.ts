@@ -3,7 +3,7 @@ import { errorResponse, requireAdmin } from "@/lib/auth-server";
 import { getParticipant, PARTICIPANTS } from "@/lib/participants";
 import { readPairs } from "@/lib/status";
 
-/** Who drew whom. Organizers only (Arnold and Juliet); fetched only when they choose to reveal it. */
+/** Who drew whom. Organizers only; fetched only when they choose to reveal it. */
 export async function GET(request: Request) {
   await connection();
   try {

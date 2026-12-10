@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { errorResponse, requireParticipant } from "@/lib/auth-server";
 import { DrawError, pickReceiver, type Pairs } from "@/lib/draw";
 import { adminDb, drawStateRef } from "@/lib/firebase-admin";
-import { getParticipant, PARTICIPANT_IDS } from "@/lib/participants";
+import { FIXED_RECEIVERS, getParticipant, PARTICIPANT_IDS } from "@/lib/participants";
 import { readPairs } from "@/lib/status";
 
 const ABORTED = 10; // gRPC code Firestore uses for transaction contention
@@ -58,7 +58,7 @@ export async function POST(request: Request) {
 
           if (pairs[me.id]) return { receiverId: pairs[me.id], fresh: false };
 
-          const receiverId = pickReceiver(me.id, PARTICIPANT_IDS, pairs, randomInt);
+          const receiverId = pickReceiver(me.id, PARTICIPANT_IDS, pairs, randomInt, FIXED_RECEIVERS);
           pairs[me.id] = receiverId;
           tx.set(ref, { pairs, updatedAt: FieldValue.serverTimestamp() });
           return { receiverId, fresh: true };

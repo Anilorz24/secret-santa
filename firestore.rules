@@ -1,7 +1,7 @@
 rules_version = '2';
 
 // Browsers never read or write Firestore directly.
-// All Secret Santa data is handled server-side by the Admin SDK (Next.js API routes),
+// All Cell Family Gifting data is handled server-side by the Admin SDK (Next.js API routes),
 // which bypasses these rules. This keeps every pairing secret.
 service cloud.firestore {
   match /databases/{database}/documents {

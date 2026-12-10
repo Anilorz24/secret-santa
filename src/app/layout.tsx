@@ -14,7 +14,7 @@ const nunito = Nunito({
 });
 
 export const metadata: Metadata = {
-  title: "EzyAgric Secret Santa",
+  title: "Cell Family Gifting",
   description: "Pick your name, set a password and find out who you are gifting this year.",
 };
 

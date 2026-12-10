@@ -30,11 +30,11 @@ export async function requireParticipant(request: Request): Promise<Participant>
 
   const id = idFromEmail(email);
   const participant = id ? getParticipant(id) : undefined;
-  if (!participant) throw new HttpError(403, "This account is not on the Secret Santa list.");
+  if (!participant) throw new HttpError(403, "This account is not on the Cell Family Gifting list.");
   return participant;
 }
 
-/** Only the organizers (Arnold and Juliet) may use the admin API. */
+/** Only the organizers (ADMIN_IDS) may use the admin API. */
 export async function requireAdmin(request: Request): Promise<Participant> {
   const participant = await requireParticipant(request);
   if (!isAdminId(participant.id)) {

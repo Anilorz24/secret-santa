@@ -3,7 +3,7 @@ import Link from "next/link";
 import { AdminPanel } from "@/components/AdminPanel";
 
 export const metadata: Metadata = {
-  title: "Organizer · EzyAgric Secret Santa",
+  title: "Organizer · Cell Family Gifting",
   robots: { index: false, follow: false },
 };
 
@@ -15,7 +15,7 @@ export default function AdminPage() {
         <p className="mt-1 text-pine-100">
           Status and resets.{" "}
           <Link href="/" className="font-bold underline underline-offset-2">
-            Back to Secret Santa
+            Back to gifting
           </Link>
         </p>
       </header>

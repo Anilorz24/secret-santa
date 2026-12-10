@@ -5,7 +5,7 @@ import { adminAuth, drawStateRef } from "@/lib/firebase-admin";
 import { ADMIN_IDS, emailFor, getParticipant, PARTICIPANTS } from "@/lib/participants";
 import { getStatus } from "@/lib/status";
 
-/** Organizer status: same as the public list (never shows pairings). Arnold and Juliet only. */
+/** Organizer status: same as the public list (never shows pairings). Organizers only. */
 export async function GET(request: Request) {
   await connection();
   try {
@@ -43,7 +43,10 @@ export async function POST(request: Request) {
         const participant = getParticipant(body.id);
         if (!participant) throw new HttpError(400, "Unknown participant.");
         if (participant.id === admin.id) {
-          throw new HttpError(400, "You can't reset your own login. Ask the other organizer.");
+          throw new HttpError(
+            400,
+            "You can't reset your own login here. Delete it in the Firebase console (Authentication → Users), then register again.",
+          );
         }
         await deleteLogins([participant.id]);
         return Response.json({ ok: true, message: `${participant.name} can now register again.` });
@@ -59,7 +62,7 @@ export async function POST(request: Request) {
         await clearPairs();
         return Response.json({
           ok: true,
-          message: `Cleared all draws and ${deleted} logins (organizer logins kept).`,
+          message: `Cleared all draws and ${deleted} logins (organizer login kept).`,
         });
       }
       default:

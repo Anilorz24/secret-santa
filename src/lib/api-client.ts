@@ -53,31 +53,6 @@ export async function fetchPairings(user: User): Promise<Pairing[]> {
   return pairings;
 }
 
-export async function fetchMyGames(user: User): Promise<string[] | null> {
-  const { picks } = await request<{ picks: string[] | null }>("/api/games", { headers: await authHeaders(user) });
-  return picks;
-}
-
-export async function saveMyGames(user: User, picks: string[]): Promise<string[]> {
-  const { picks: saved } = await request<{ picks: string[] }>("/api/games", {
-    method: "POST",
-    headers: { ...(await authHeaders(user)), "Content-Type": "application/json" },
-    body: JSON.stringify({ picks }),
-  });
-  return saved;
-}
-
-export type GameResults = {
-  voters: number;
-  totalPeople: number;
-  results: { id: string; name: string; votes: number }[];
-  tiedForThird: boolean;
-};
-
-export async function fetchGameResults(user: User): Promise<GameResults> {
-  return request<GameResults>("/api/admin/games", { headers: await authHeaders(user) });
-}
-
 export type AdminAction = { action: "resetLogin"; id: string } | { action: "resetDraw" } | { action: "resetEverything" };
 
 export async function runAdminAction(user: User, action: AdminAction): Promise<string> {
